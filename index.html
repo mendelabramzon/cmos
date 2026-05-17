@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Voltage to Logic — Semiconductor Transistor Physics</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}]})"></script>
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+    <button class="mobile-toggle" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+    </button>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-title">Contents</div>
+            <ul class="toc-list">
+                <li><a href="#hero">Introduction</a></li>
+                <li><a href="#voltage">Voltage</a></li>
+                <li><a href="#maxwell">Maxwell / Gauss</a></li>
+                <li><a href="#bands">Band Theory</a></li>
+                <li><a href="#doping">Doping</a></li>
+                <li><a href="#structure">MOSFET Structure</a></li>
+                <li><a href="#operation">MOSFET Operation</a></li>
+                <li><a href="#oxide">Oxide Capacitor</a></li>
+                <li><a href="#transport">Drift & Diffusion</a></li>
+                <li><a href="#equations">Device Equations</a></li>
+                <li><a href="#quantum">Quantum Contributions</a></li>
+                <li><a href="#modern">Modern Structures</a></li>
+                <li><a href="#logic">Logic Connection</a></li>
+            </ul>
+            <div class="progress-bar">
+                <div class="progress-bar-fill"></div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- Hero -->
+            <section class="hero visible" id="hero" data-section="hero">
+                <h1>From Voltage to Logic</h1>
+                <p class="subtitle">An interactive journey through the physics of voltage-controlled semiconductor transistors — from Maxwell's equations to digital logic gates.</p>
+                <div id="hierarchy-container" class="svg-container" style="width: 100%; max-width: 500px;"></div>
+            </section>
+
+            <!-- 1. Voltage -->
+            <section id="voltage" data-section="voltage">
+                <h2><span class="section-number">01</span>What Voltage Physically Means</h2>
+                <p>Voltage is electric potential difference — the energy per unit charge:</p>
+                <div class="equation-block">$$V = \frac{W}{q}$$</div>
+                <p>where $W$ is energy and $q$ is electric charge.</p>
+                <p>The electric field is the spatial gradient of voltage:</p>
+                <div class="equation-block">$$\vec{E} = -\nabla V$$</div>
+                <p>When you apply voltage to a transistor gate, you create an <strong>electric field</strong>. That field changes how charges are distributed inside the semiconductor.</p>
+                <div class="concept-box">
+                    <strong>Key insight:</strong> Voltage creates an electric field. The field exerts force on charges. This is the entire basis of a transistor.
+                </div>
+            </section>
+
+            <!-- 2. Maxwell / Gauss -->
+            <section id="maxwell" data-section="maxwell">
+                <h2><span class="section-number">02</span>Maxwell Equations & The Electric Field</h2>
+                <p>The most relevant Maxwell equation for a transistor is <strong>Gauss's law</strong>:</p>
+                <div class="equation-block">$$\nabla \cdot \vec{E} = \frac{\rho}{\varepsilon}$$</div>
+                <p>The divergence of the electric field depends on charge density. In terms of electrostatic potential, this becomes the <strong>Poisson equation</strong>:</p>
+                <div class="equation-block">$$\nabla^2 \varphi = -\frac{\rho}{\varepsilon}$$</div>
+                <p>Adjust the charge density below to see how it affects field line density between two plates:</p>
+
+                <div class="viz-container">
+                    <span class="viz-label">Electric Field</span>
+                    <canvas id="field-canvas"></canvas>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label>Charge density (ρ/ε) <span class="value" id="charge-density-value">1.0</span></label>
+                            <input type="range" id="charge-density-slider" min="-3" max="3" step="0.1" value="1.0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="concept-box warning">
+                    <strong>But Maxwell alone is not enough.</strong> It tells you: given charges → fields, given fields → forces on charges. But it does not explain <em>where the mobile charges come from</em> in a semiconductor.
+                </div>
+            </section>
+
+            <!-- 3. Band Theory -->
+            <section id="bands" data-section="bands">
+                <h2><span class="section-number">03</span>Semiconductor Band Theory</h2>
+                <p>In a solid crystal, electrons cannot have arbitrary energies. They occupy <strong>energy bands</strong>:</p>
+
+                <div class="material-bars">
+                    <div class="material-bar">
+                        <div class="bar" style="background: linear-gradient(to bottom, rgba(79,195,247,0.3) 0%, rgba(79,195,247,0.3) 20%, transparent 20%, transparent 25%, rgba(239,83,80,0.3) 25%, rgba(239,83,80,0.3) 100%);">
+                            <div style="position:absolute; top:10%; left:50%; transform:translateX(-50%); font-size:9px; color:#4fc3f7;">conduction</div>
+                            <div style="position:absolute; top:21%; left:50%; transform:translateX(-50%); font-size:8px; color:#ffd54f;">~8 eV gap</div>
+                            <div style="position:absolute; top:60%; left:50%; transform:translateX(-50%); font-size:9px; color:#ef5350;">valence</div>
+                        </div>
+                        <div class="label">Insulator (SiO₂)</div>
+                    </div>
+                    <div class="material-bar">
+                        <div class="bar" style="background: linear-gradient(to bottom, rgba(79,195,247,0.3) 0%, rgba(79,195,247,0.3) 40%, transparent 40%, transparent 48%, rgba(239,83,80,0.3) 48%, rgba(239,83,80,0.3) 100%);">
+                            <div style="position:absolute; top:20%; left:50%; transform:translateX(-50%); font-size:9px; color:#4fc3f7;">conduction</div>
+                            <div style="position:absolute; top:42%; left:50%; transform:translateX(-50%); font-size:8px; color:#ffd54f;">1.1 eV</div>
+                            <div style="position:absolute; top:70%; left:50%; transform:translateX(-50%); font-size:9px; color:#ef5350;">valence</div>
+                        </div>
+                        <div class="label">Semiconductor (Si)</div>
+                    </div>
+                    <div class="material-bar">
+                        <div class="bar" style="background: linear-gradient(to bottom, rgba(79,195,247,0.2) 0%, rgba(79,195,247,0.2) 55%, rgba(239,83,80,0.2) 50%, rgba(239,83,80,0.2) 100%);">
+                            <div style="position:absolute; top:25%; left:50%; transform:translateX(-50%); font-size:9px; color:#4fc3f7;">conduction</div>
+                            <div style="position:absolute; top:50%; left:50%; transform:translateX(-50%); font-size:8px; color:#ffd54f;">overlap</div>
+                            <div style="position:absolute; top:70%; left:50%; transform:translateX(-50%); font-size:9px; color:#ef5350;">valence</div>
+                        </div>
+                        <div class="label">Metal (Cu)</div>
+                    </div>
+                </div>
+
+                <p>A semiconductor is useful because we can <strong>control</strong> how many mobile charge carriers exist. This requires <strong>quantum mechanics</strong> — classical electromagnetism cannot explain band structure.</p>
+            </section>
+
+            <!-- 4. Doping -->
+            <section id="doping" data-section="doping">
+                <h2><span class="section-number">04</span>Doping: Creating Controllable Materials</h2>
+                <p>Pure silicon has very few mobile carriers at room temperature. We <strong>dope</strong> it with impurities to control conductivity:</p>
+
+                <div class="concept-box">
+                    <strong>n-type:</strong> Add atoms with extra electrons (e.g., phosphorus). Extra electrons are available as carriers.<br><br>
+                    <strong>p-type:</strong> Add atoms with fewer electrons (e.g., boron). Creates "holes" — vacancies that behave like positive mobile charges.
+                </div>
+
+                <p>A hole is the absence of an electron in the valence band. It behaves like a positive mobile charge carrier. Semiconductor devices use the interplay of:</p>
+                <div class="code-block">electrons + holes + doped regions + electric fields + energy barriers</div>
+            </section>
+
+            <!-- 5. MOSFET Structure -->
+            <section id="structure" data-section="structure">
+                <h2><span class="section-number">05</span>MOSFET Structure</h2>
+                <p><strong>MOSFET</strong> = Metal-Oxide-Semiconductor Field-Effect Transistor</p>
+                <p>The key structural idea: a gate electrode is <strong>separated from the semiconductor by an insulating oxide</strong>. No DC current flows into the gate — but the gate voltage creates an electric field that controls the semiconductor below it.</p>
+
+                <div class="code-block">        GATE (metal)
+         │
+    ┌────────────────┐  ← oxide insulator (SiO₂)
+    │                │
+━━━━┤  p-type body   ├━━━━
+n+  │                │  n+
+source              drain</div>
+
+                <p>The source and drain are heavily doped n-type regions in a p-type body. Without a channel connecting them, no current flows.</p>
+            </section>
+
+            <!-- 6. MOSFET Operation (MAIN INTERACTIVE) -->
+            <section id="operation" data-section="operation">
+                <h2><span class="section-number">06</span>MOSFET Operation</h2>
+                <p>This is the core: <strong>gate voltage controls whether a conducting channel exists</strong> between source and drain.</p>
+
+                <div class="viz-container tall">
+                    <span class="viz-label">NMOS Cross-Section</span>
+                    <span id="mosfet-status" class="status-badge off">OFF</span>
+                    <canvas id="mosfet-canvas"></canvas>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label>V<sub>gs</sub> (gate-source) <span class="value" id="vgs-value">0.00</span> V</label>
+                            <input type="range" id="vgs-slider" min="0" max="2" step="0.01" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>V<sub>ds</sub> (drain-source) <span class="value" id="vds-value">0.00</span> V</label>
+                            <input type="range" id="vds-slider" min="0" max="1.8" step="0.01" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="concept-box">
+                    <strong>Threshold voltage ($V_{th}$):</strong> The minimum gate voltage needed to form a conducting channel.<br><br>
+                    $V_{gs} &lt; V_{th}$ → transistor OFF (no channel)<br>
+                    $V_{gs} &gt; V_{th}$ → transistor ON (channel forms, current flows)
+                </div>
+
+                <h3>Linked Band Diagram</h3>
+                <p>The energy bands at the MOS interface bend as gate voltage increases. When bands bend enough, an inversion layer forms — this <em>is</em> the channel.</p>
+                <div class="viz-container">
+                    <span class="viz-label">Band Diagram</span>
+                    <canvas id="band-canvas"></canvas>
+                </div>
+            </section>
+
+            <!-- 7. Oxide Capacitor -->
+            <section id="oxide" data-section="oxide">
+                <h2><span class="section-number">07</span>The Oxide Capacitor</h2>
+                <p>The gate-oxide-semiconductor structure is a capacitor. The gate is one plate, the semiconductor surface is the other.</p>
+                <div class="equation-block">$$C_{ox} = \frac{\varepsilon_{ox}}{t_{ox}}$$</div>
+                <p>where $\varepsilon_{ox}$ is oxide permittivity and $t_{ox}$ is oxide thickness.</p>
+                <p>When you apply gate voltage:</p>
+                <div class="code-block">charge builds on gate
+→ electric field appears across oxide
+→ opposite charge is induced in semiconductor</div>
+                <div class="concept-box">
+                    <strong>Thinner oxide = stronger gate control</strong> — up to reliability and quantum tunneling limits. Modern oxides are only a few nanometers thick.
+                </div>
+            </section>
+
+            <!-- 8. Drift & Diffusion -->
+            <section id="transport" data-section="transport">
+                <h2><span class="section-number">08</span>Current Flow: Drift & Diffusion</h2>
+                <p>Inside the semiconductor, current comes from two mechanisms:</p>
+
+                <h3>Drift</h3>
+                <p>Carriers move because of an electric field:</p>
+                <div class="equation-block">$$J_{drift} = qn\mu_n E$$</div>
+
+                <h3>Diffusion</h3>
+                <p>Carriers move from high concentration to low concentration:</p>
+                <div class="equation-block">$$J_{diffusion} = qD_n \nabla n$$</div>
+
+                <div class="viz-container tall">
+                    <span class="viz-label">Transport</span>
+                    <canvas id="carrier-canvas"></canvas>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label>Electric field strength <span class="value" id="drift-field-value">0.5</span></label>
+                            <input type="range" id="drift-field-slider" min="0" max="1" step="0.05" value="0.5">
+                        </div>
+                        <div class="control-group">
+                            <label>Concentration gradient <span class="value" id="diffusion-conc-value">0.5</span></label>
+                            <input type="range" id="diffusion-conc-slider" min="0" max="1" step="0.05" value="0.5">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. Device Equations -->
+            <section id="equations" data-section="equations">
+                <h2><span class="section-number">09</span>Device Equations</h2>
+                <p>For an ideal long-channel NMOS, the drain current is approximately:</p>
+
+                <h3>Linear region ($V_{ds} &lt; V_{gs} - V_{th}$)</h3>
+                <div class="equation-block">$$I_d \approx \mu C_{ox} \frac{W}{L}\left[(V_{gs} - V_{th})V_{ds} - \frac{V_{ds}^2}{2}\right]$$</div>
+
+                <h3>Saturation region ($V_{ds} \geq V_{gs} - V_{th}$)</h3>
+                <div class="equation-block">$$I_d \approx \frac{1}{2}\mu C_{ox} \frac{W}{L}(V_{gs} - V_{th})^2$$</div>
+
+                <p>Where:</p>
+                <div class="code-block">μ   = carrier mobility
+Cox = oxide capacitance per area
+W   = channel width
+L   = channel length
+Vgs = gate-source voltage
+Vth = threshold voltage</div>
+
+                <div class="concept-box">
+                    The fundamental point: <strong>gate voltage controls current</strong>. This is what makes a transistor a switch.
+                </div>
+            </section>
+
+            <!-- 10. Quantum Contributions -->
+            <section id="quantum" data-section="quantum">
+                <h2><span class="section-number">10</span>What Quantum Mechanics Contributes</h2>
+                <p>Quantum mechanics is essential for understanding <em>why the material behaves as it does</em>:</p>
+                <div class="code-block">energy bands          → why semiconductors exist
+band gap              → why Si has 1.1 eV gap
+effective mass        → how electrons move in a crystal
+tunneling             → gate leakage in thin oxides
+density of states     → how many carriers are available
+carrier statistics    → Fermi-Dirac distribution</div>
+
+                <div class="concept-box warning">
+                    <strong>The division of labor:</strong><br><br>
+                    Maxwell equations → explain the electric fields<br>
+                    Quantum mechanics → explain the material properties<br>
+                    Statistical mechanics → explain carrier populations<br>
+                    Transport equations → explain current flow
+                </div>
+            </section>
+
+            <!-- 11. Modern Structures -->
+            <section id="modern" data-section="modern">
+                <h2><span class="section-number">11</span>Modern Transistor Structures</h2>
+                <p>For modern nanometer-scale transistors, additional effects matter:</p>
+                <div class="code-block">quantum tunneling        velocity saturation
+short-channel effects    ballistic transport
+quantum confinement      gate leakage
+random dopant fluct.     hot carriers</div>
+
+                <p>To maintain gate control at small dimensions, the industry moved from planar MOSFETs to 3D structures:</p>
+
+                <div class="material-bars">
+                    <div class="material-bar">
+                        <div class="bar" style="background: var(--bg-elevated); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; border: 1px solid var(--border);">
+                            <div style="width:60%; height:8px; background:var(--gate); border-radius:2px;"></div>
+                            <div style="width:60%; height:3px; background:rgba(66,165,245,0.5);"></div>
+                            <div style="width:60%; height:30px; background:rgba(206,147,216,0.3); border-radius:2px;"></div>
+                        </div>
+                        <div class="label">Planar MOSFET</div>
+                    </div>
+                    <div class="material-bar">
+                        <div class="bar" style="background: var(--bg-elevated); display:flex; align-items:flex-end; justify-content:center; gap:2px; padding-bottom:20px; border: 1px solid var(--border);">
+                            <div style="width:8px; height:50px; background:rgba(120,144,156,0.6); border-radius:2px 2px 0 0; position:relative;">
+                                <div style="position:absolute; inset:-3px; border:2px solid rgba(66,165,245,0.5); border-radius:4px;"></div>
+                            </div>
+                            <div style="width:8px; height:50px; background:rgba(206,147,216,0.4); border-radius:2px 2px 0 0; position:relative;">
+                                <div style="position:absolute; inset:-3px; border:2px solid rgba(66,165,245,0.5); border-radius:4px;"></div>
+                            </div>
+                            <div style="width:8px; height:50px; background:rgba(206,147,216,0.4); border-radius:2px 2px 0 0; position:relative;">
+                                <div style="position:absolute; inset:-3px; border:2px solid rgba(66,165,245,0.5); border-radius:4px;"></div>
+                            </div>
+                        </div>
+                        <div class="label">FinFET</div>
+                    </div>
+                    <div class="material-bar">
+                        <div class="bar" style="background: var(--bg-elevated); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; border: 1px solid var(--border);">
+                            <div style="width:30px; height:10px; background:rgba(206,147,216,0.4); border-radius:3px; border:2px solid rgba(66,165,245,0.5);"></div>
+                            <div style="width:30px; height:10px; background:rgba(206,147,216,0.4); border-radius:3px; border:2px solid rgba(66,165,245,0.5);"></div>
+                            <div style="width:30px; height:10px; background:rgba(206,147,216,0.4); border-radius:3px; border:2px solid rgba(66,165,245,0.5);"></div>
+                        </div>
+                        <div class="label">Gate-All-Around</div>
+                    </div>
+                </div>
+
+                <div class="concept-box">
+                    The principle remains the same across all structures: <strong>electric field from gate controls channel conductivity.</strong>
+                </div>
+            </section>
+
+            <!-- 12. Logic Connection -->
+            <section id="logic" data-section="logic">
+                <h2><span class="section-number">12</span>From Transistors to Logic</h2>
+                <p>Your Verilog code <code style="color:var(--purple)">assign y = a & b;</code> eventually maps to physical transistors. Click the inputs below to toggle them:</p>
+
+                <div class="viz-container tall">
+                    <span class="viz-label">CMOS AND Gate</span>
+                    <canvas id="logic-canvas"></canvas>
+                    <div class="controls">
+                        <div class="control-group" style="min-width: auto;">
+                            <button id="logic-input-a" style="padding: 0.5rem 1.2rem; background: var(--bg-surface); border: 2px solid var(--red); color: var(--text); border-radius: 6px; cursor: pointer; font-family: var(--font-mono); font-size: 0.9rem;">A = 0</button>
+                        </div>
+                        <div class="control-group" style="min-width: auto;">
+                            <button id="logic-input-b" style="padding: 0.5rem 1.2rem; background: var(--bg-surface); border: 2px solid var(--red); color: var(--text); border-radius: 6px; cursor: pointer; font-family: var(--font-mono); font-size: 0.9rem;">B = 0</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>The Complete Physical Chain</h3>
+                <div class="code-block">input voltage changes
+    ↓
+electric field changes
+    ↓
+charge distribution changes
+    ↓
+channel forms or disappears
+    ↓
+current path opens or closes
+    ↓
+output capacitance charges/discharges
+    ↓
+output voltage becomes 0 or 1</div>
+
+                <div class="concept-box">
+                    <strong>The full physics stack:</strong><br><br>
+                    Maxwell equations + quantum mechanics + semiconductor band theory + statistical mechanics + transport equations + circuit theory
+                </div>
+
+                <h3>Best Mental Model</h3>
+                <div class="code-block">Voltage creates electric field.
+Electric field controls charge distribution.
+Charge distribution controls conductivity.
+Conductivity controls current.
+Current charges or discharges wires.
+Wire voltage becomes logic 0 or logic 1.</div>
+                <p style="margin-top: 2rem; color: var(--text-dim); text-align: center; font-style: italic;">That is the physical meaning of a voltage-controlled semiconductor transistor.</p>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
